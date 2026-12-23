@@ -1,4 +1,4 @@
-let L=localStorage.getItem("studio-lang")||((navigator.language||"").startsWith("ja")?"ja":"en");
+let L=localStorage.getItem("studio-lang")==="ja"?"ja":"en";
 const t=k=>T[L][k];const $=s=>document.querySelector(s);
 const R=ROOMS.map(([id,n,en,ja,den,dja,nen,nja])=>({id,n,name:{en,ja},desc:{en:den,ja:dja},note:{en:nen,ja:nja}}));
 const pad=i=>String(i).padStart(2,"0");
@@ -32,6 +32,8 @@ function render(){const h=location.hash.replace(/^#\/?/,"");const[v,a,b]=h.split
  const key=v===""?"home":v;const fn=views[key]&&key!=="lost"?views[key]:views.lost;
  nav(key);document.documentElement.lang=L;$("#lang").textContent=L==="en"?"日本語":"English";$("#lang").lang=L==="en"?"ja":"en";
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ const ja=L==="ja";$(".skip").textContent=ja?"本文へスキップ":"Skip to content";$("#nav").setAttribute("aria-label",ja?"メイン":"Main");
+ lb.setAttribute("aria-label",ja?"作品ビューア":"Picture viewer");lb.querySelector(".x").setAttribute("aria-label",ja?"閉じる":"Close");lb.querySelector(".pv").setAttribute("aria-label",ja?"前へ":"Previous");lb.querySelector(".nx").setAttribute("aria-label",ja?"次へ":"Next");
  $("#app").innerHTML=fn(arg?decodeURIComponent(arg):"");window.scrollTo(0,0);
  const h1=$("#app h1");document.title=(key==="home"?"":(h1?h1.textContent+" · ":""))+"Studio · Mat McDaniel";
  if(render.done)$("#app").focus({preventScroll:true});render.done=1;
