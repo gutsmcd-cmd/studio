@@ -53,3 +53,17 @@ main{max-width:1200px;margin:auto;padding:16px 20px 40px;min-height:60vh}
 @media(max-width:500px){.lb .pv,.lb .nx{top:auto;bottom:74px;transform:none}.lb img{max-height:calc(100vh - 230px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .foot{text-align:center;color:var(--mut);font-size:.85rem;padding:20px;border-top:1px solid var(--line)}
+
+.notes dt a{display:inline-flex;align-items:center;min-height:24px}
+.pager a{display:inline-flex;align-items:center;min-height:44px}
+.form input,.form select,.form textarea{border-color:#918174}
+.form :focus{outline-color:var(--pink)}
+.light{height:32px}
+@media(max-width:500px){
+ .lbbar{display:grid;grid-template-columns:auto auto;justify-content:center;gap:8px;padding:0 10px;bottom:12px}
+ .lbbar .pill{white-space:nowrap}
+ .lbbar .keep{justify-self:end}.lbbar .ask{justify-self:start}
+ .lbbar .light{grid-column:1/-1;justify-self:center;width:calc(100% - 136px);height:40px}
+ .lb .pv,.lb .nx{bottom:12px;top:auto;transform:none}
+ .lb img{max-height:calc(100vh - 280px);max-height:calc(100dvh - 280px)}
+}

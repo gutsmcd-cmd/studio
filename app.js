@@ -1,12 +1,13 @@
-let L=localStorage.getItem("studio-lang")==="ja"?"ja":"en";
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let L=store.get("studio-lang")==="ja"?"ja":"en";
 const t=k=>T[L][k];const $=s=>document.querySelector(s);
 const R=ROOMS.map(([id,n,en,ja,den,dja,nen,nja])=>({id,n,name:{en,ja},desc:{en:den,ja:dja},note:{en:nen,ja:nja}}));
 const pad=i=>String(i).padStart(2,"0");
 const src=(r,i,s)=>`art/${r.id}/${pad(i)}${s?"-s":""}.webp`;
 const label=(r,i)=>`${r.name[L]} ${i}`;
-let kept=JSON.parse(localStorage.getItem("studio-kept")||"[]");
+let kept=[];try{kept=JSON.parse(store.get("studio-kept")||"[]");if(!Array.isArray(kept))kept=[]}catch{kept=[]}
 const isKept=k=>kept.includes(k);
-function toggleKeep(k){kept=isKept(k)?kept.filter(x=>x!==k):[...kept,k];localStorage.setItem("studio-kept",JSON.stringify(kept));}
+function toggleKeep(k){kept=isKept(k)?kept.filter(x=>x!==k):[...kept,k];store.set("studio-kept",JSON.stringify(kept));}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function nav(cur){$("#nav").innerHTML=[["work","#/work"],["about","#/about"],["process","#/process"],["notes","#/notes"],["enquire","#/enquire"]].map(([k,h])=>`<a href="${h}" class="${cur===k?"on":""}"${cur===k?' aria-current="page"':""}>${t(k)}</a>`).join("");}
 function tile(r,i,list,idx){return `<button class="tile" data-i="${idx}" aria-label="${esc(label(r,i))}${isKept(r.id+"/"+i)?" ♥":""}"><img loading="lazy" src="${src(r,i,1)}" alt=""><span aria-hidden="true">${pad(i)}</span>${isKept(r.id+"/"+i)?'<em>♥</em>':""}</button>`}
@@ -34,7 +35,8 @@ function render(){const h=location.hash.replace(/^#\/?/,"");const[v,a,b]=h.split
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
  const ja=L==="ja";$(".skip").textContent=ja?"本文へスキップ":"Skip to content";$("#nav").setAttribute("aria-label",ja?"メイン":"Main");
  lb.setAttribute("aria-label",ja?"作品ビューア":"Picture viewer");lb.querySelector(".x").setAttribute("aria-label",ja?"閉じる":"Close");lb.querySelector(".pv").setAttribute("aria-label",ja?"前へ":"Previous");lb.querySelector(".nx").setAttribute("aria-label",ja?"次へ":"Next");
- $("#app").innerHTML=fn(arg?decodeURIComponent(arg):"");window.scrollTo(0,0);
+ let decoded="";try{decoded=arg?decodeURIComponent(arg):""}catch{decoded=arg||""}
+ $("#app").innerHTML=fn(decoded);window.scrollTo(0,0);
  const h1=$("#app h1");document.title=(key==="home"?"":(h1?h1.textContent+" · ":""))+"Studio · Mat McDaniel";
  if(render.done)$("#app").focus({preventScroll:true});render.done=1;
  const f=$("#enq");if(f)f.onsubmit=e=>{e.preventDefault();const d=new FormData(f);const p=d.get("p");let pn=t("none");if(p){const[a,b]=p.split("/");const r=R.find(x=>x.id===a);pn=label(r,b)}
@@ -57,9 +59,10 @@ lb.onclick=e=>{if(e.target===lb||e.target.tagName==="FIGURE")close()};
 lb.querySelector(".keep").onclick=()=>{const[r,n]=LIST[cur];toggleKeep(r.id+"/"+n);show(cur)};
 lb.querySelector(".ask").onclick=()=>{const[r,n]=LIST[cur];close();location.hash=`#/enquire/${r.id}/${n}`};
 lb.querySelector(".light").oninput=e=>lb.querySelector("img").style.filter=`brightness(${e.target.value}%)`;
-document.addEventListener("keydown",e=>{if(lb.hidden)return;if(e.key==="Escape")close();if(e.key==="Tab"){const f=[...lb.querySelectorAll("button,input")];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)});
+document.addEventListener("keydown",e=>{if(lb.hidden)return;if(e.key==="Escape")close();if(e.key==="Tab"){const f=[...lb.querySelectorAll("button,input")];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}if(e.target.matches(".light"))return;if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)});
 let sx=null;lb.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});
 lb.addEventListener("touchend",e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(cur+(d<0?1:-1));sx=null});
-$("#lang").onclick=()=>{L=L==="en"?"ja":"en";localStorage.setItem("studio-lang",L);render()};
+$("#lang").onclick=()=>{L=L==="en"?"ja":"en";store.set("studio-lang",L);const y=window.scrollY;render();window.scrollTo(0,y);$("#lang").focus({preventScroll:true})};
+$(".skip").addEventListener("click",e=>{e.preventDefault();const m=$("#app");m.focus({preventScroll:true});m.scrollIntoView()});
 addEventListener("hashchange",()=>{close();render()});render();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
